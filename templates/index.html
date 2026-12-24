@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task Manager</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <p class="eyebrow">FLASK + MYSQL + DOCKER COMPOSE</p>
+      <h1>Task Manager</h1>
+      <p class="subtitle">A simple full-stack Python application.</p>
+    </header>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}<div class="notice">{{ message }}</div>{% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form class="add-form" action="{{ url_for('add_task') }}" method="post">
+      <input name="title" maxlength="255" placeholder="What needs to be done?" required>
+      <button type="submit">Add task</button>
+    </form>
+
+    <section class="tasks">
+      <div class="section-heading">
+        <h2>Your tasks</h2>
+        <span>{{ tasks|length }} total</span>
+      </div>
+      {% if tasks %}
+        {% for task in tasks %}
+          <article class="task {% if task.completed %}done{% endif %}">
+            <form action="{{ url_for('toggle_task', task_id=task.id) }}" method="post">
+              <button class="check" type="submit" aria-label="Toggle task">{% if task.completed %}✓{% else %}○{% endif %}</button>
+            </form>
+            <span class="task-title">{{ task.title }}</span>
+            <form action="{{ url_for('delete_task', task_id=task.id) }}" method="post">
+              <button class="delete" type="submit">Delete</button>
+            </form>
+          </article>
+        {% endfor %}
+      {% else %}
+        <p class="empty">No tasks yet. Add your first task above.</p>
+      {% endif %}
+    </section>
+    <footer>Data is stored in MySQL and persists in a Docker volume.</footer>
+  </main>
+</body>
+</html>
